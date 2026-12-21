@@ -2,10 +2,20 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useTruncateContext } from './context'
 import { toGraphemes } from './graphemes'
 import { useIsomorphicLayoutEffect } from './hooks/use-isomorphic-layout-effect'
+import { RichTruncateContent } from './rich-truncate-content'
+import { cx, resolveInlineToggles } from './toggle-helpers'
 
 export interface TruncateContentProps extends React.HTMLAttributes<HTMLSpanElement> {
-  /** The text to truncate. Must be a plain string. */
-  children: string
+  /**
+   * The content to truncate.
+   *
+   * - A plain **string** uses the fast canvas engine (`measureText` + binary
+   *   search) and keeps a visually-hidden full copy for screen readers.
+   * - Any other **inline JSX** (links, `<strong>`, mentions, …) uses the
+   *   rich-content engine, which measures real layout in a hidden measurer and
+   *   preserves the element structure around the cut.
+   */
+  children: React.ReactNode
   /**
    * Node rendered at the end of the last truncated line, before `more`.
    * @default "... "
@@ -47,10 +57,6 @@ export interface TruncateContentProps extends React.HTMLAttributes<HTMLSpanEleme
 
 type LineNode = React.ReactElement | string
 
-function cx(...args: (string | undefined | null | false)[]) {
-  return args.filter(Boolean).join(' ')
-}
-
 // Visually hidden but readable by assistive tech. Inlined so the library keeps
 // its zero-CSS promise (no dependency on a consumer `.sr-only` utility).
 const srOnly: React.CSSProperties = {
@@ -65,40 +71,24 @@ const srOnly: React.CSSProperties = {
   borderWidth: 0,
 }
 
-// Minimal reset for the default `moreLabel` / `lessLabel` button so it reads as
-// inline text, not a chrome button. Consumers target `[data-truncate="toggle"]`
-// for their own styling — we keep the library's zero-CSS promise.
-const defaultToggleStyle: React.CSSProperties = {
-  background: 'none',
-  border: 0,
-  padding: 0,
-  font: 'inherit',
-  color: 'inherit',
-  cursor: 'pointer',
-}
-
-function renderDefaultToggle(
-  label: React.ReactNode,
-  expanded: boolean,
-  contentId: string,
-  toggle: () => void
-) {
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-expanded={expanded}
-      aria-controls={contentId}
-      data-truncate="toggle"
-      style={defaultToggleStyle}
-    >
-      {label}
-    </button>
+/**
+ * Renders the truncated content. Picks the engine from the child type: plain
+ * strings take the canvas fast path, anything else the DOM-measured rich path.
+ */
+export function TruncateContent({ children, ...props }: TruncateContentProps) {
+  return typeof children === 'string' ? (
+    <PlainTruncateContent {...props} text={children} />
+  ) : (
+    <RichTruncateContent {...props}>{children}</RichTruncateContent>
   )
 }
 
-export function TruncateContent({
-  children: text,
+interface PlainTruncateContentProps extends Omit<TruncateContentProps, 'children'> {
+  text: string
+}
+
+function PlainTruncateContent({
+  text,
   ellipsis = '... ',
   more,
   less,
@@ -106,35 +96,17 @@ export function TruncateContent({
   lessLabel,
   className,
   ...props
-}: TruncateContentProps) {
+}: PlainTruncateContentProps) {
   const { expanded, isTruncated, lines, toggle, setIsTruncated, contentId } =
     useTruncateContext()
 
-  // Dev-only guard: measurement is canvas-based and only works on strings.
-  // Passing JSX silently produces wrong output (or throws on `.split`), so warn
-  // once with a pointer to JSX-capable alternatives. Stripped in production.
-  useEffect(() => {
-    if (process.env.NODE_ENV !== 'production' && typeof text !== 'string') {
-      console.warn(
-        '[react-truncate] <Truncate.Content> expects a plain string child; ' +
-          `received ${typeof text}. Canvas measurement cannot handle JSX. ` +
-          'For rich markup, use react-truncate-markup or @re-dev/react-truncate.'
-      )
-    }
-  }, [text])
-
-  // Labels are sugar over the render-prop form; an explicit `more`/`less`
-  // always wins. The default button wires aria/focus correctly for you.
-  const resolvedMore =
-    more ??
-    (moreLabel != null
-      ? (t: () => void) => renderDefaultToggle(moreLabel, false, contentId, t)
-      : undefined)
-  const resolvedLess =
-    less ??
-    (lessLabel != null
-      ? (t: () => void) => renderDefaultToggle(lessLabel, true, contentId, t)
-      : undefined)
+  const { more: resolvedMore, less: resolvedLess } = resolveInlineToggles({
+    more,
+    less,
+    moreLabel,
+    lessLabel,
+    contentId,
+  })
 
   const containerRef = useRef<HTMLSpanElement>(null)
   const ellipsisRef = useRef<HTMLSpanElement>(null)

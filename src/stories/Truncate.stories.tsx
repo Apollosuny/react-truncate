@@ -226,3 +226,31 @@ export const DataStateStyling: Story = {
     </>
   ),
 }
+
+// ─── Rich JSX content ──────────────────────────────────────────────────────
+// Non-string children switch to the DOM-measured engine; links and bold text
+// survive the cut. Resize the canvas to watch the cutoff follow the width.
+
+export const RichContent: Story = {
+  name: 'Rich JSX content — links + formatting',
+  render: () => (
+    <Truncate lines={2}>
+      <Truncate.Content
+        ellipsis="… "
+        more={(toggle) => (
+          <button style={inlineToggleStyle} onClick={toggle}>
+            See more
+          </button>
+        )}
+        less={(toggle) => (
+          <button style={inlineToggleStyle} onClick={toggle}>
+            See less
+          </button>
+        )}
+      >
+        Posted by <a href="https://example.com/ana">@ana</a> in{' '}
+        <strong>#announcements</strong> — <em>{LONG}</em>
+      </Truncate.Content>
+    </Truncate>
+  ),
+}

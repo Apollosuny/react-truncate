@@ -294,16 +294,15 @@ describe('simple mode (labels + shorthand)', () => {
     expect(getByTestId('explicit-content')).toBeTruthy()
   })
 
-  it('warns in dev when children is not a string', () => {
+  it('renders non-string children through the rich engine without warning', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     render(
       <Truncate lines={2} expanded={true}>
-        <Truncate.Content>{123 as unknown as string}</Truncate.Content>
+        <Truncate.Content>{123}</Truncate.Content>
       </Truncate>
     )
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('expects a plain string child')
-    )
+    expect(document.body.textContent).toContain('123')
+    expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
   })
 })

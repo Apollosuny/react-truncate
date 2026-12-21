@@ -21,6 +21,7 @@ Unlike CSS `-webkit-line-clamp`, this library uses `canvas.measureText()` and bi
 - **Unstyled** — zero CSS shipped; style with `className`, Tailwind, CSS Modules, anything
 - **Composable** — compound component API (`<Truncate.Content>`, `<Truncate.Toggle>`)
 - **`asChild`** — render the toggle as any element (e.g. `<a>`, a custom button) via a built-in slot
+- **Rich JSX content** — truncate inline links, `<strong>`, mentions and other components; the element structure around the cut is preserved
 - **Emoji-safe** — cuts on grapheme clusters (`Intl.Segmenter`), so emoji, flags, and combining marks are never split
 - **Zero dependencies** — no runtime dependencies; only a `react` peer
 - **Controlled + uncontrolled** — `expanded` / `defaultExpanded` / `onExpandedChange`
@@ -133,7 +134,7 @@ The text container. Renders a block `<span>`.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `string` | **required** | Plain string to truncate (see note below) |
+| `children` | `ReactNode` | **required** | A plain string (fast canvas engine) or inline JSX (rich engine) — see note below |
 | `ellipsis` | `ReactNode` | `"... "` | Rendered before `more` at the cutoff point |
 | `more` | `(toggle: () => void) => ReactNode` | — | Inline element placed at the end of the last truncated line |
 | `less` | `(toggle: () => void) => ReactNode` | — | Inline element placed at the end of the full text once expanded |
@@ -147,9 +148,27 @@ Accepts all `<span>` props.
 > `aria-controls` wired automatically — the zero-config path. Use `more` /
 > `less` when you need custom markup; they take precedence over the labels.
 
-> **Plain text only.** `children` must be a string — measurement is done with
-> `canvas.measureText()`, which can't measure arbitrary JSX. For rich content
-> (links, mentions, emoji rendered as nodes), this library is not the right fit.
+> **Two engines, picked automatically.** A **string** child uses
+> `canvas.measureText()` — the fastest path, no extra renders. Any other
+> child (inline JSX) uses the **rich engine**: it renders candidate cuts into a
+> hidden, same-width measurer and binary-searches the longest prefix that fits,
+> all before paint. Wrapping elements (`<a>`, `<strong>`, your `<Link>`) are
+> cloned around the kept text; elements without children (`<img>`,
+> `<Mention id={1} />`) are kept or dropped whole.
+
+#### Rich content example
+
+```tsx
+<Truncate lines={2}>
+  <Truncate.Content moreLabel="See more" lessLabel="See less">
+    Shipped by <a href="/u/ana">@ana</a> — read the{" "}
+    <strong>release notes</strong> for {longDescription}
+  </Truncate.Content>
+</Truncate>
+```
+
+The shorthand `<Truncate>{string}</Truncate>` form stays string-only; wrap rich
+content in `<Truncate.Content>`.
 
 ---
 
@@ -363,7 +382,7 @@ Where this library is different:
 - **Grapheme-safe.** Emoji, flags and combining marks are never split.
 - **Headless.** Ships zero CSS and exposes `data-state` hooks for styling.
 
-The tradeoff is that content must be a **plain string**. To truncate JSX, see below.
+Plain strings get the fastest canvas path; inline JSX is supported through a DOM-measured engine (see below).
 
 ### vs CSS `line-clamp` / `-webkit-line-clamp`
 
@@ -384,14 +403,13 @@ plain CSS is lighter — use it.
 
 ### vs JSX-truncating libraries (`react-truncate-markup`, `@re-dev/react-truncate`)
 
-Those measure rendered DOM, so they can truncate **arbitrary JSX** (links,
-mentions, badges). This library measures with `canvas.measureText()`, which is
-faster and pixel-exact but **plain-string only**. Choose based on content:
+Those measure rendered DOM so they can truncate **arbitrary JSX**. This library
+does both: strings use `canvas.measureText()` (no extra renders), and inline JSX
+uses a DOM-measured engine that keeps links and components intact around the
+cut, with the same inline `more` / `less` toggle.
 
-- **Rich/JSX content** (inline links, formatted spans) → use a DOM-measuring
-  library.
-- **Plain text** (post bodies, descriptions, comments) with an exact inline
-  toggle and zero-CSS styling → this library.
+Prefer a DOM-first library if your content is mostly **block-level** markup
+(paragraphs, lists) — this library targets inline content.
 
 ## How it works
 
@@ -419,7 +437,10 @@ This approach is accurate across any font, size, or container width — unlike `
 
 ## Limitations
 
-- **Plain strings only.** `children` must be a string, not JSX.
+- **Rich content is inline-only.** Block children (`<p>`, `<ul>`) render, but the ellipsis and toggle land after the last block rather than at the end of a line.
+- **Rich content re-renders while measuring.** The rich engine does about `log2(text length)` synchronous renders per measurement (on mount, resize, font load, or content change). Components inside it may mount more than once while measuring, so keep them free of side effects. Use a string child when you don't need markup.
+- **Rich content: tall inline elements count as overflow.** The line budget is the container's own line height, so an inline image taller than a line is dropped rather than clipped.
+- **Rich content: no hidden full copy for screen readers.** The visible fragment stays in the accessibility tree so links remain focusable exactly once, and the toggle exposes the rest.
 - **Word wrapping splits on spaces.** CJK and other scripts without spaces between words may wrap differently from the browser.
 - **Client-side measurement.** The server-rendered HTML shows the full text, and the cutoff is applied after hydration.
 
