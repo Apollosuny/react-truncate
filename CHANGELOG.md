@@ -9,6 +9,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] — 2026-12-21
+
 ### Added
 - Rich JSX content: `<Truncate.Content>` now accepts any inline `ReactNode` (links, `<strong>`, custom components). Non-string children use a new DOM-measured engine that keeps wrapping elements around the cut and treats childless elements as atomic. String children keep the canvas fast path unchanged.
 
@@ -16,6 +20,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - `TruncateContentProps["children"]` widened from `string` to `React.ReactNode` (non-breaking)
 - Removed the dev-only `console.warn` for non-string children
 - Releases are now published manually from a maintainer's machine; removed the tag-triggered GitHub Actions release workflow
+
+### Security
+- Development tooling only, no change to the published bundle: patched dev dependency advisories (Storybook 8.6.19, vitest 4.1.12), added a 7-day release cooldown for pnpm and Dependabot, and limited install scripts to esbuild
 
 ---
 
@@ -91,7 +98,8 @@ No runtime changes; the published bundle is functionally identical to 0.3.0.
 - SSR-safe via `useIsomorphicLayoutEffect`
 - React 18 and 19 peer dependency support
 
-[Unreleased]: https://github.com/apollosuny/react-truncate/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/apollosuny/react-truncate/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/apollosuny/react-truncate/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/apollosuny/react-truncate/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/apollosuny/react-truncate/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/apollosuny/react-truncate/compare/v0.2.0...v0.3.0
