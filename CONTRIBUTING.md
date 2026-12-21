@@ -11,6 +11,7 @@ Thank you for taking the time to contribute. This document covers everything you
 - [Development Workflow](#development-workflow)
 - [Project Structure](#project-structure)
 - [Submitting Changes](#submitting-changes)
+- [Dependencies](#dependencies)
 - [Commit Convention](#commit-convention)
 - [Releasing](#releasing)
 
@@ -108,6 +109,21 @@ The core algorithm lives in [src/truncate-content.tsx](src/truncate-content.tsx)
 - [ ] New behaviour is covered by a test
 - [ ] `README.md` updated if public API changed
 - [ ] PR title follows [commit convention](#commit-convention)
+
+---
+
+## Dependencies
+
+`pnpm-workspace.yaml` applies two supply-chain guards to every install:
+
+- `minimumReleaseAge`: pnpm only resolves versions published at least 7 days ago. Dependabot waits the same 7 days (`cooldown` in `.github/dependabot.yml`).
+- `allowBuilds`: only `esbuild` may run an install script. Approve any other package explicitly, after reading what its script does.
+
+Dependabot security updates skip the cooldown, so a fix released in the last 7 days can fail to resolve. Before overriding the guard for one package, confirm the advisory and check the release:
+
+```bash
+pnpm update <package> --config.minimumReleaseAge=0
+```
 
 ---
 

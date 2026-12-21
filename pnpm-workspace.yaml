@@ -1,0 +1,6 @@
+# Supply-chain guards for every install, local and CI.
+# Only resolve versions published at least 7 days ago (minutes).
+minimumReleaseAge: 10080
+# Only esbuild may run install scripts (it fetches its platform binary).
+allowBuilds:
+  esbuild: true
