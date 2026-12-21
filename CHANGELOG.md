@@ -9,7 +9,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- Rich JSX content: `<Truncate.Content>` now accepts any inline `ReactNode` (links, `<strong>`, custom components). Non-string children use a new DOM-measured engine that keeps wrapping elements around the cut and treats childless elements as atomic. String children keep the canvas fast path unchanged.
+
 ### Changed
+- `TruncateContentProps["children"]` widened from `string` to `React.ReactNode` (non-breaking)
+- Removed the dev-only `console.warn` for non-string children
 - Releases are now published manually from a maintainer's machine; removed the tag-triggered GitHub Actions release workflow
 
 ---
