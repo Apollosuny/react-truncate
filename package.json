@@ -36,7 +36,7 @@
   "homepage": "https://react-truncate-alpha.vercel.app/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/apollosuny/react-truncate"
+    "url": "git+https://github.com/apollosuny/react-truncate.git"
   },
   "bugs": {
     "url": "https://github.com/apollosuny/react-truncate/issues"
