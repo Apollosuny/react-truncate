@@ -16,6 +16,13 @@ updates:
     # minimumReleaseAge in pnpm-workspace.yaml. Security updates skip this.
     cooldown:
       default-days: 7
+    # Major upgrades are done together in one planned migration (CI on Node 22,
+    # Storybook 11, tsup 9, vite 8, TypeScript 7), not one PR at a time. A fix
+    # that only ships in a new major is applied by hand.
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
     labels:
       - dependencies
     groups:
