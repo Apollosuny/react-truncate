@@ -58,6 +58,8 @@ pnpm build       # tsup — dist/ should be populated
 | `pnpm test:coverage` | Run tests with coverage report |
 | `pnpm typecheck` | TypeScript check without emitting |
 | `pnpm build` | Production build via tsup |
+| `pnpm dev:site` | Run the landing page in `site/` locally |
+| `pnpm build:site` | Build the landing page and Storybook into `site-dist/`, as deployed to Vercel |
 
 ---
 

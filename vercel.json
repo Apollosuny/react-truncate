@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "pnpm build:site",
+  "outputDirectory": "site-dist",
+  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "path" }],
+      "destination": "/storybook/",
+      "permanent": false
+    }
+  ]
+}

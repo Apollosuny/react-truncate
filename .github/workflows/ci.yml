@@ -67,3 +67,5 @@ jobs:
         run: |
           head -1 dist/index.js  | grep -q '"use client"'
           head -1 dist/index.mjs | grep -q '"use client"'
+
+      - run: pnpm build:site
