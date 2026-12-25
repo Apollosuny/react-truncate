@@ -6,7 +6,6 @@ import type { StorybookConfig } from '@storybook/react-vite'
 const config: StorybookConfig & { title: string } = {
   title: 'React Truncate: multi-line truncation with inline "See more"',
   stories: ['../src/stories/**/*.stories.@(ts|tsx)'],
-  staticDirs: ['./public'],
   addons: ['@storybook/addon-essentials'],
   framework: {
     name: '@storybook/react-vite',
