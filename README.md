@@ -26,6 +26,7 @@ Unlike CSS `-webkit-line-clamp`, this library uses `canvas.measureText()` and bi
 - **Zero dependencies** — no runtime dependencies; only a `react` peer
 - **Controlled + uncontrolled** — `expanded` / `defaultExpanded` / `onExpandedChange`
 - **Accessible** — `aria-expanded` / `aria-controls` wired automatically, and the **full text stays readable by screen readers** while visually clipped
+- **Stable SSR height** — server HTML is clamped with CSS until the exact cutoff is measured, so text doesn't collapse after hydration
 - **Font-aware** — re-measures after web fonts load, so the cutoff doesn't drift
 - **RSC-ready** — ships a `"use client"` directive, so it drops straight into a Next.js App Router server component with no wrapper, and still SSRs to HTML
 - **TypeScript** — full type definitions included
@@ -442,7 +443,9 @@ This approach is accurate across any font, size, or container width — unlike `
 - **Rich content: tall inline elements count as overflow.** The line budget is the container's own line height, so an inline image taller than a line is dropped rather than clipped.
 - **Rich content: no hidden full copy for screen readers.** The visible fragment stays in the accessibility tree so links remain focusable exactly once, and the toggle exposes the rest.
 - **Word wrapping splits on spaces.** CJK and other scripts without spaces between words may wrap differently from the browser.
-- **Client-side measurement.** The server-rendered HTML shows the full text, and the cutoff is applied after hydration.
+- **Client-side measurement.** Until hydration, the server-rendered HTML is clamped to `lines` with CSS `line-clamp`, so the text keeps its height when the exact cutoff is applied. The full text is still in the HTML, but the inline toggle only appears after hydration.
+- **Without JavaScript the text stays clamped.** Users who never run the script see the first `lines` lines and no toggle.
+- **`<Truncate.Toggle>` can still shift layout.** The server can't know whether the text overflows, so the separate toggle is added after measurement. Use the inline `more` / `moreLabel` toggle to avoid the shift.
 
 ---
 

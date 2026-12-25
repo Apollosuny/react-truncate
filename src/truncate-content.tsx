@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useRef, useState } from 'react'
 import { useTruncateContext } from './context'
 import { toGraphemes } from './graphemes'
 import { useIsomorphicLayoutEffect } from './hooks/use-isomorphic-layout-effect'
+import { preMeasureClamp } from './pre-measure-clamp'
 import { RichTruncateContent } from './rich-truncate-content'
 import { cx, resolveInlineToggles } from './toggle-helpers'
 
@@ -177,7 +178,8 @@ function PlainTruncateContent({
   }, [])
 
   // ── Build truncated lines ──────────────────────────────────────────
-  useEffect(() => {
+  // Layout effect, so the cutoff is applied before the browser paints.
+  useIsomorphicLayoutEffect(() => {
     if (expanded || !targetWidth || !canvasCtxRef.current) return
 
     // Off-screen span is no longer clipped so getBoundingClientRect is reliable
@@ -318,7 +320,9 @@ function PlainTruncateContent({
               {resolvedMore?.(toggle)}
             </>
           ) : (
-            <span style={{ display: 'block' }}>{measured ? lineRun : text}</span>
+            <span style={measured ? { display: 'block' } : preMeasureClamp(lines)}>
+              {measured ? lineRun : text}
+            </span>
           )}
 
           {/*

@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { useTruncateContext } from './context'
 import { useIsomorphicLayoutEffect } from './hooks/use-isomorphic-layout-effect'
+import { preMeasureClamp } from './pre-measure-clamp'
 import {
   flattenGraphemes,
   richNodeSignature,
@@ -61,6 +62,7 @@ export function RichTruncateContent({
   moreLabel,
   lessLabel,
   className,
+  style = { display: 'block' },
   ...props
 }: TruncateContentProps) {
   const { expanded, isTruncated, lines, toggle, setIsTruncated, contentId } =
@@ -184,12 +186,16 @@ export function RichTruncateContent({
     )
   }
 
+  // Clamp the container itself rather than a wrapper, so the DOM structure
+  // consumers style against stays the same.
+  const awaitingMeasurement = !expanded && !result
+
   return (
     <span
       ref={containerRef}
       id={contentId}
       className={cx('block', className)}
-      style={{ display: 'block' }}
+      style={awaitingMeasurement ? { ...style, ...preMeasureClamp(lines) } : style}
       {...props}
     >
       {expanded ? (
