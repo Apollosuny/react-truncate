@@ -362,15 +362,15 @@ const [open, setOpen] = useState(false);
 
 ### vs other React truncation packages
 
-Data from the npm registry, October 2026:
+Data from the npm registry, December 2026 (latest published version of each package):
 
-| Package | React 19 in peer range | Runtime deps | Last publish |
+| Package | React 19 in peer range | Runtime deps | Latest release |
 |---|---|---|---|
 | **@apollosuny/react-truncate** | ✓ | 0 | 2026 |
-| `react-truncate` | ✗ (`<= 16`) | 0 (+ `prop-types` peer) | 2022 |
+| `react-truncate` | ✗ (`<= 16`) | 0 (+ `prop-types` peer) | 2018 |
 | `react-truncate-markup` | ✓ (`>=16.3`) | 4 | 2022 |
 | `react-text-truncate` | ✗ (`<= 18`) | 1 | 2022 |
-| `react-show-more-text` | ✗ (`16 – 18`) | 1 | 2026 |
+| `react-show-more-text` | ✓ (`18 - 19.x`) | 1 | 2026 |
 | `react-lines-ellipsis` | ✓ (`*`) | 0 | 2025 |
 | `@re-dev/react-truncate` | ✓ | 0 | 2026 |
 
