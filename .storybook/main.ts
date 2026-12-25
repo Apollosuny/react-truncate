@@ -4,7 +4,7 @@ import type { StorybookConfig } from '@storybook/react-vite'
 // is missing from the public config type. Without it the page is titled
 // "@storybook/core - Storybook".
 const config: StorybookConfig & { title: string } = {
-  title: 'React Truncate: multi-line truncation with inline "See more"',
+  title: '@apollosuny/react-truncate: multi-line truncation with inline "See more"',
   stories: ['../src/stories/**/*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-essentials'],
   framework: {
