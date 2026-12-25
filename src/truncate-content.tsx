@@ -74,6 +74,23 @@ const srOnly: React.CSSProperties = {
 }
 
 /**
+ * Newlines as `<br>`, matching the measured lines. Not `white-space: pre-line`,
+ * because an inline style would override the consumer's own `white-space`.
+ */
+function withLineBreaks(text: string): React.ReactNode {
+  if (!text.includes('\n')) return text
+  return text
+    .trimEnd()
+    .split('\n')
+    .map((line, i) => (
+      <React.Fragment key={i}>
+        {i > 0 && <br />}
+        {line}
+      </React.Fragment>
+    ))
+}
+
+/**
  * Renders the truncated content. Picks the engine from the child type: plain
  * strings take the canvas fast path, anything else the DOM-measured rich path.
  */
@@ -292,7 +309,7 @@ function PlainTruncateContent({
     >
       {expanded ? (
         <>
-          {text}
+          {withLineBreaks(text)}
           {resolvedLess && (
             <>
               {' '}

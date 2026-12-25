@@ -68,6 +68,25 @@ describe('newlines in string content', () => {
   })
 })
 
+describe('newlines in expanded string content', () => {
+  function expandedHtml(text: string) {
+    const { container } = render(
+      <Truncate lines={2} defaultExpanded>
+        <Truncate.Content>{text}</Truncate.Content>
+      </Truncate>
+    )
+    return container.querySelector('[id]')!.innerHTML
+  }
+
+  it('keeps the line breaks shown while collapsed', () => {
+    expect(expandedHtml('One\n\nTwo\n')).toBe('One<br><br>Two')
+  })
+
+  it('leaves text without newlines untouched', () => {
+    expect(expandedHtml(LONG)).toBe(LONG)
+  })
+})
+
 describe('padding on Truncate.Content', () => {
   const padding = { paddingLeft: 60, paddingRight: 40 }
 
