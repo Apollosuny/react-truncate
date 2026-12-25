@@ -7,8 +7,8 @@ export function cx(...args: (string | undefined | null | false)[]) {
 }
 
 // Minimal reset for the default `moreLabel` / `lessLabel` button so it reads as
-// inline text, not a chrome button. Consumers target `[data-truncate="toggle"]`
-// for their own styling — we keep the library's zero-CSS promise.
+// inline text, not a chrome button. The label sits in its own unstyled span,
+// `[data-truncate="toggle-label"]`: inline styles here would beat the consumer's CSS.
 const defaultToggleStyle: React.CSSProperties = {
   background: 'none',
   border: 0,
@@ -33,7 +33,7 @@ function renderDefaultToggle(
       data-truncate="toggle"
       style={defaultToggleStyle}
     >
-      {label}
+      <span data-truncate="toggle-label">{label}</span>
     </button>
   )
 }

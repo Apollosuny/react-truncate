@@ -293,23 +293,23 @@ code {
   padding: 16px 24px;
 }
 
-[data-truncate='toggle'],
-.css-toggle {
-  color: var(--accent) !important;
-  font-weight: 600 !important;
-}
-
-[data-truncate='toggle']:hover,
-.css-toggle:hover {
-  text-decoration: underline;
-}
-
 .css-toggle {
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
   cursor: pointer;
+}
+
+[data-truncate='toggle-label'],
+.css-toggle {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+[data-truncate='toggle-label']:hover,
+.css-toggle:hover {
+  text-decoration: underline;
 }
 
 .css-clamp {

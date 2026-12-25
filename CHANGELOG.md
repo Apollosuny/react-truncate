@@ -9,6 +9,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+- The default toggle's label can be styled through the new `[data-truncate="toggle-label"]` without `!important`. The button, `[data-truncate="toggle"]`, keeps its inline reset, which overrides `color` and `font` rules set on it.
+
 ---
 
 ## [0.5.0] — 2026-12-25

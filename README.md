@@ -65,8 +65,21 @@ export function Post({ body }: { body: string }) {
 }
 ```
 
-Style the generated buttons via the `[data-truncate="toggle"]` attribute (the
-library ships zero CSS otherwise).
+The library ships no stylesheet. Style the generated toggle through its data attributes:
+
+```css
+[data-truncate="toggle-label"] {
+  color: #0b63d6;
+  font-weight: 600;
+}
+[data-truncate="toggle-label"]:hover {
+  text-decoration: underline;
+}
+/* The <button> around the label, for focus styles */
+[data-truncate="toggle"]:focus-visible {
+  outline: 2px solid #0b63d6;
+}
+```
 
 Need full control over the markup and placement? Use the compound API:
 
@@ -145,7 +158,7 @@ The text container. Renders a block `<span>`.
 Accepts all `<span>` props.
 
 > **Labels vs render-props.** `moreLabel` / `lessLabel` render a default
-> `<button data-truncate="toggle">` with `onClick`, `aria-expanded`, and
+> `<button data-truncate="toggle">` around a `<span data-truncate="toggle-label">`, with `onClick`, `aria-expanded`, and
 > `aria-controls` wired automatically — the zero-config path. Use `more` /
 > `less` when you need custom markup; they take precedence over the labels.
 

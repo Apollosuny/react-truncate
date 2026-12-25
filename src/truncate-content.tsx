@@ -47,7 +47,7 @@ export interface TruncateContentProps extends React.HTMLAttributes<HTMLSpanEleme
   /**
    * Shorthand for `more`: renders a default, accessible inline `<button>` with
    * this label (wires `onClick`, `aria-expanded`, `aria-controls` for you).
-   * Ignored when `more` is provided. Style it via `[data-truncate="toggle"]`.
+   * Ignored when `more` is provided. Style it via `[data-truncate="toggle-label"]`.
    */
   moreLabel?: React.ReactNode
   /**
