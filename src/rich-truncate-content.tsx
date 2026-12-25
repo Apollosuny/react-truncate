@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
+import { getContentWidth } from './content-width'
 import { useTruncateContext } from './context'
 import { useIsomorphicLayoutEffect } from './hooks/use-isomorphic-layout-effect'
 import { preMeasureClamp } from './pre-measure-clamp'
@@ -97,8 +98,8 @@ export function RichTruncateContent({
   const calcTargetWidth = useCallback(() => {
     const el = containerRef.current
     if (!el) return
-    const w = Math.floor(el.getBoundingClientRect().width)
-    if (w) setTargetWidth(w)
+    const w = getContentWidth(el, window.getComputedStyle(el))
+    if (w > 0) setTargetWidth(w)
   }, [])
 
   useIsomorphicLayoutEffect(() => {
