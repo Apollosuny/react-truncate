@@ -224,6 +224,18 @@ describe('simple mode (labels + shorthand)', () => {
     expect(btn.textContent).toBe('See more')
   })
 
+  it('leaves the default toggle label free of inline styles so consumer CSS applies', () => {
+    const { container } = render(
+      <Truncate lines={1} moreLabel="See more">
+        {LONG}
+      </Truncate>
+    )
+    const [button] = visibleToggles(container)
+    const label = button.querySelector('[data-truncate="toggle-label"]')
+    expect(label).toHaveTextContent('See more')
+    expect(label).not.toHaveAttribute('style')
+  })
+
   it('toggles to expanded and shows lessLabel when the default more button is clicked', () => {
     mockCanvas()
     mockWidth(300)
