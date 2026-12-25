@@ -5,6 +5,8 @@
 [![license](https://img.shields.io/npm/l/@apollosuny/react-truncate)](./LICENSE)
 [![react](https://img.shields.io/badge/react-18%20%7C%2019-blue)](https://react.dev)
 
+[![Dragging the edge of a paragraph: the text is cut again at every width, with See more always at the end of the third line. Clicking it shows the full text.](https://raw.githubusercontent.com/Apollosuny/react-truncate/main/docs/demo.gif)](https://react-truncate-alpha.vercel.app/)
+
 A pixel-accurate, responsive React text truncation component with inline "see more / see less" toggle.
 
 Unlike CSS `-webkit-line-clamp`, this library uses `canvas.measureText()` and binary search to find the exact character cutoff at any container width, font, or letter-spacing — then re-runs automatically on resize.
