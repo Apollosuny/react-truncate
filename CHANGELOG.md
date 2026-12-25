@@ -9,6 +9,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+- Collapsed content is clamped with CSS `line-clamp` until it has been measured, so server-rendered text no longer collapses from full height after hydration. Without JavaScript, the text now stays clamped instead of showing in full.
+
+### Fixed
+- String content could briefly paint in full before being truncated on client-side mounts.
+
 ---
 
 ## [0.4.0] — 2026-12-21
