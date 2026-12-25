@@ -9,6 +9,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+---
+
+## [0.5.0] — 2026-12-25
+
 ### Changed
 - Collapsed content is clamped with CSS `line-clamp` until it has been measured, so server-rendered text no longer collapses from full height after hydration. Without JavaScript, the text now stays clamped instead of showing in full.
 - Expanded string content keeps its line breaks. Newlines used to turn into spaces after expanding.
@@ -107,7 +111,8 @@ No runtime changes; the published bundle is functionally identical to 0.3.0.
 - SSR-safe via `useIsomorphicLayoutEffect`
 - React 18 and 19 peer dependency support
 
-[Unreleased]: https://github.com/apollosuny/react-truncate/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/apollosuny/react-truncate/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/apollosuny/react-truncate/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/apollosuny/react-truncate/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/apollosuny/react-truncate/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/apollosuny/react-truncate/compare/v0.3.0...v0.3.1
