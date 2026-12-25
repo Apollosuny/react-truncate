@@ -1,4 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react'
+import { getContentWidth } from './content-width'
 import { useTruncateContext } from './context'
 import { toGraphemes } from './graphemes'
 import { useIsomorphicLayoutEffect } from './hooks/use-isomorphic-layout-effect'
@@ -123,12 +124,9 @@ function PlainTruncateContent({
     const el = containerRef.current
     if (!el) return
 
-    // Use the element's own width — as a display:block span it always
-    // matches the parent's content area, so there's no padding to subtract.
-    const w = Math.floor(el.getBoundingClientRect().width)
-    if (!w) return
-
     const style = window.getComputedStyle(el)
+    const w = getContentWidth(el, style)
+    if (w <= 0) return
 
     // Correct CSS font shorthand order: style weight size family
     const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
@@ -185,33 +183,27 @@ function PlainTruncateContent({
     // Off-screen span is no longer clipped so getBoundingClientRect is reliable
     const ellipsisW = ellipsisRef.current?.getBoundingClientRect().width ?? 0
     const result: LineNode[] = []
-    const textLines = text.split('\n').map((l) => l.split(' '))
+    // Each \n starts a new line, as with `white-space: pre-line`. Trailing
+    // whitespace is invisible, so it must not count as overflow.
+    const paragraphs = text.trimEnd().split('\n').map((p) => p.split(' '))
     let didTruncate = true
 
-    outer: for (let line = 1; line <= lines; line++) {
-      const words = textLines[0]
-
-      // Blank line from \n
-      if (!words || words.length === 0) {
-        result.push(<br key={`br-${line}`} />)
-        textLines.shift()
-        line--
-        continue
-      }
-
-      const fullLineText = words.join(' ')
+    for (let line = 1, current = 0; line <= lines; line++) {
+      const words = paragraphs[current]
+      const remaining = words.join(' ')
+      const fits = measureWidth(remaining) <= targetWidth
 
       // Entire remaining text fits — no truncation needed
-      if (measureWidth(fullLineText) <= targetWidth && textLines.length === 1) {
+      if (fits && current === paragraphs.length - 1) {
         didTruncate = false
-        result.push(<span key={line}>{fullLineText}</span>)
-        break outer
+        result.push(<span key={line}>{remaining}</span>)
+        break
       }
 
       if (line === lines) {
         // Last visible line — binary search by grapheme cluster so the cut
         // never lands inside an emoji / flag / combining sequence.
-        const graphemes = toGraphemes(fullLineText)
+        const graphemes = toGraphemes(remaining)
         let lo = 0
         let hi = graphemes.length - 1
 
@@ -234,6 +226,10 @@ function PlainTruncateContent({
             {ellipsis}
           </span>
         )
+      } else if (fits) {
+        // Rest of this paragraph (possibly a blank line); more paragraphs follow
+        result.push(<span key={line}>{remaining}</span>)
+        current++
       } else {
         // Middle line — binary search by word
         let lo = 0
@@ -255,7 +251,7 @@ function PlainTruncateContent({
         }
 
         result.push(<span key={line}>{words.slice(0, lo).join(' ')}</span>)
-        textLines[0].splice(0, lo)
+        words.splice(0, lo)
       }
     }
 
@@ -320,7 +316,14 @@ function PlainTruncateContent({
               {resolvedMore?.(toggle)}
             </>
           ) : (
-            <span style={measured ? { display: 'block' } : preMeasureClamp(lines)}>
+            <span
+              style={
+                measured
+                  ? { display: 'block' }
+                  : // Break at \n like the measured lines do.
+                    { ...preMeasureClamp(lines), whiteSpace: 'pre-line' }
+              }
+            >
               {measured ? lineRun : text}
             </span>
           )}

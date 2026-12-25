@@ -14,6 +14,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 - String content could briefly paint in full before being truncated on client-side mounts.
+- String content containing newlines rendered more than `lines` lines. Each newline now starts one new line, and a blank line counts as one.
+- Horizontal padding or borders on `<Truncate.Content>` made the text wrap onto extra lines.
 
 ---
 
